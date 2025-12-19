@@ -15,6 +15,12 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Image from "next/image";
+
+import Logo from "@/assets/image.png";
+import LogoLight from "@/assets/image.png";
+import RightImage from "@/assets/left-image.png";
+import { Eye, EyeOff, Loader2 } from "lucide-react"; // Added Loader2 for better UX
 
 export function LoginForm({
   className,
@@ -24,6 +30,7 @@ export function LoginForm({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -38,10 +45,11 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
-      // Update this route to redirect to an authenticated route. The user already has an active session.
+      
       router.push("/protected");
+      router.refresh(); 
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      setError(error instanceof Error ? error.message : "Invalid email or password");
     } finally {
       setIsLoading(false);
     }
@@ -49,60 +57,102 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin}>
-            <div className="flex flex-col gap-6">
+      <Card className="overflow-hidden p-0 border-none shadow-xl">
+        <CardContent className="grid p-0 md:grid-cols-2">
+          {/* --- Left Side (Form) --- */}
+          <div className="bg-muted relative hidden md:block">
+            <Image
+              src={RightImage}
+              alt="Library atmosphere"
+              fill // Use fill for layout instead of absolute inset-0
+              className="object-cover dark:brightness-[0.3] grayscale-[0.5] hover:grayscale-0 transition-all duration-700"
+            />
+            {/* Optional Overlay Text */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-8">
+                <p className="text-white text-sm italic font-light">
+                    "A room without books is like a body without a soul."
+                </p>
+            </div>
+          </div>
+
+
+          <div className="p-6 md:p-8 flex flex-col justify-center">
+            <CardHeader className="flex flex-col items-center space-y-2 text-center p-0 mb-8">
+              <Link href={"/"} className="mb-4">
+                <Image src={LogoLight} alt="Book Vault" width={800} height={800} className="block dark:hidden" />
+                <Image src={Logo} alt="Book Vault" width={800} height={800} className="hidden dark:block" />
+              </Link>
+              <CardTitle className="text-2xl font-bold tracking-tight">
+                Welcome back, Reader
+              </CardTitle>
+              <CardDescription>
+                Sign in to access your saved books and vault
+              </CardDescription>
+            </CardHeader>
+
+            <form onSubmit={handleLogin} className="space-y-4">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="m@example.com"
+                  placeholder="name@example.com"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  disabled={isLoading}
                 />
               </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
+
+              <div className="grid gap-2 relative">
+                <div className="flex items-center justify-between">
                   <Label htmlFor="password">Password</Label>
-                  <Link
-                    href="/auth/forgot-password"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
+                  <Link href="/auth/forgot-password"  className="text-xs text-primary hover:underline">
+                    Forgot password?
                   </Link>
                 </div>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                <div className="relative">
+                    <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    required
+                    className="pr-10"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isLoading}
+                    />
+                    <button
+                    type="button"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    onClick={() => setShowPassword(!showPassword)}
+                    >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                </div>
               </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
+
+              {error && (
+                <p className="text-[0.8rem] font-medium text-destructive bg-destructive/10 border border-destructive/20 rounded-md p-3">
+                  {error}
+                </p>
+              )}
+
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Logging in..." : "Login"}
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading ? "Signing in..." : "Sign In"}
               </Button>
-            </div>
-            <div className="mt-4 text-center text-sm">
+            </form>
+
+            <p className="mt-8 text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link
-                href="/auth/sign-up"
-                className="underline underline-offset-4"
-              >
-                Sign up
+              <Link href="/auth/sign-up" className="text-primary font-semibold hover:underline">
+                Start reading today
               </Link>
-            </div>
-          </form>
+            </p>
+          </div>
+
+          
         </CardContent>
       </Card>
     </div>
